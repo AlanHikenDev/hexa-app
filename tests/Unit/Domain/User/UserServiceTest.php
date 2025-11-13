@@ -8,10 +8,13 @@ use App\Domain\User\Services\UserService;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Mockery;
+use Mockery\MockInterface;
 
 class UserServiceTest extends TestCase
 {
-    private UserRepositoryInterface $repository;
+    /** @var UserRepositoryInterface&MockInterface */
+    private $repository;
+    // private UserRepositoryInterface $repository;
     private UserService $service;
 
     protected function setUp(): void

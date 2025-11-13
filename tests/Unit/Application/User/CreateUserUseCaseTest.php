@@ -8,18 +8,26 @@ use App\Domain\User\Models\User;
 use App\Domain\User\Repositories\UserRepositoryInterface;
 use Illuminate\Support\Facades\Hash;
 use Mockery;
+use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class CreateUserUseCaseTest extends TestCase
 {
-    private UserRepositoryInterface $repository;
+    /** @var UserRepositoryInterface&MockInterface */
+    private $repository;
+    
     private CreateUserUseCase $useCase;
 
     protected function setUp(): void
     {
         parent::setUp();
         
-        $this->repository = Mockery::mock(UserRepositoryInterface::class);
+        // Usando anotación PHPDoc para que el IDE reconozca los métodos
+        /** @var UserRepositoryInterface&MockInterface $repository */
+        $repository = Mockery::mock(UserRepositoryInterface::class);
+        $this->repository = $repository;
+        
         $this->useCase = new CreateUserUseCase($this->repository);
     }
 
@@ -30,9 +38,8 @@ class CreateUserUseCaseTest extends TestCase
     }
 
     #[Test]
-    public function it_creates_a_user_successfully()
+    public function it_creates_a_user_successfully(): void
     {
-        // Arrange
         $dto = new CreateUserDTO(
             name: 'John Doe',
             email: 'john@example.com',
@@ -58,19 +65,16 @@ class CreateUserUseCaseTest extends TestCase
             }))
             ->andReturn($createdUser);
 
-        // Act
         $result = $this->useCase->execute($dto);
 
-        // Assert
         $this->assertEquals(1, $result->id);
         $this->assertEquals('John Doe', $result->name);
         $this->assertEquals('john@example.com', $result->email);
     }
 
     #[Test]
-    public function it_hashes_password_before_creating_user()
+    public function it_hashes_password_before_creating_user(): void
     {
-        // Arrange
         $plainPassword = 'plainpassword123';
         $dto = new CreateUserDTO(
             name: 'Test User',
@@ -82,7 +86,6 @@ class CreateUserUseCaseTest extends TestCase
             ->shouldReceive('create')
             ->once()
             ->with(Mockery::on(function ($user) use ($plainPassword) {
-                // Verificar que el password fue hasheado
                 return $user instanceof User &&
                        $user->getPassword() !== $plainPassword &&
                        Hash::check($plainPassword, $user->getPassword());
@@ -95,17 +98,14 @@ class CreateUserUseCaseTest extends TestCase
                 createdAt: new \DateTime()
             ));
 
-        // Act
         $result = $this->useCase->execute($dto);
 
-        // Assert
         $this->assertNotNull($result);
     }
 
     #[Test]
-    public function it_returns_user_dto_after_creation()
+    public function it_returns_user_dto_after_creation(): void
     {
-        // Arrange
         $dto = new CreateUserDTO(
             name: 'Jane Smith',
             email: 'jane@example.com',
@@ -126,10 +126,8 @@ class CreateUserUseCaseTest extends TestCase
             ->once()
             ->andReturn($createdUser);
 
-        // Act
         $result = $this->useCase->execute($dto);
 
-        // Assert
         $this->assertEquals(5, $result->id);
         $this->assertEquals('Jane Smith', $result->name);
         $this->assertEquals('jane@example.com', $result->email);
@@ -137,19 +135,16 @@ class CreateUserUseCaseTest extends TestCase
     }
 
     #[Test]
-    public function it_can_create_dto_from_array()
+    public function it_can_create_dto_from_array(): void
     {
-        // Arrange
         $data = [
             'name' => 'Test User',
             'email' => 'test@example.com',
             'password' => 'password123',
         ];
 
-        // Act
         $dto = CreateUserDTO::fromArray($data);
 
-        // Assert
         $this->assertInstanceOf(CreateUserDTO::class, $dto);
         $this->assertEquals('Test User', $dto->name);
         $this->assertEquals('test@example.com', $dto->email);
