@@ -1,6 +1,7 @@
 <?php
-
 namespace Tests\Feature;
+
+use PHPUnit\Framework\Attributes\Test;
 
 // use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

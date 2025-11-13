@@ -28,7 +28,7 @@ class GetUserUseCase
         $users = $this->userRepository->getAll();
 
         return array_map(
-            fn($user) => UserDTO::fromDomainModel($user),
+            fn($user) => UserDTO::fromDomainModel($user)->toArray(),
             $users
         );
     }

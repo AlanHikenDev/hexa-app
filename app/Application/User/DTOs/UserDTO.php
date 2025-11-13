@@ -19,7 +19,7 @@ class UserDTO
             id: $user->getId(),
             name: $user->getName(),
             email: $user->getEmail(),
-            createdAt: $user->getCreatedAt()->format('Y-m-d H:i:s')
+            createdAt: $user->getCreatedAt()?->format('Y-m-d H:i:s') ?? now()->format('Y-m-d H:i:s')
         );
     }
 
